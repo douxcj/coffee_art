@@ -1,434 +1,479 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coffee Latte Art Scorer</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+{% extends "base.html" %}
+{% block title %}Score · Coffee Latte Art Scorer{% endblock %}
 
-    body {
-      min-height: 100vh;
-      background: #1a0f0a;
-      color: #f5e6d3;
-      font-family: 'Georgia', serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 40px 20px;
-    }
+{% block extra_style %}
+<style>
+  /* ── Upload area ── */
+  .upload-area {
+    border: 2px dashed var(--border-normal);
+    border-radius: var(--radius-lg);
+    padding: 52px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    background: var(--bg-elevated);
+  }
 
-    h1 {
-      font-size: 2.2rem;
-      letter-spacing: 0.05em;
-      margin-bottom: 4px;
-      color: #d4a574;
-    }
+  .upload-area:hover,
+  .upload-area.dragover {
+    border-color: var(--gold-mid);
+    background: var(--bg-hover);
+    box-shadow: 0 0 0 4px rgba(196, 118, 58, 0.08);
+  }
 
-    .subtitle {
-      font-size: 1rem;
-      color: #a07850;
-      margin-bottom: 40px;
-      letter-spacing: 0.1em;
-    }
+  .upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
 
-    .card {
-      background: #2a1810;
-      border: 1px solid #5c3820;
-      border-radius: 16px;
-      padding: 32px;
-      width: 100%;
-      max-width: 560px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.6);
-    }
+  .upload-icon {
+    font-size: 3.2rem;
+    margin-bottom: 14px;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(184,112,64,0.25));
+  }
 
-    .upload-area {
-      border: 2px dashed #5c3820;
-      border-radius: 12px;
-      padding: 48px 24px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      position: relative;
-    }
+  .upload-area .upload-text {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
 
-    .upload-area:hover, .upload-area.dragover {
-      border-color: #d4a574;
-      background: #3a2015;
-    }
+  .upload-area .upload-or {
+    color: var(--gold-mid);
+    font-weight: 500;
+  }
 
-    .upload-area input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
-      height: 100%;
-    }
+  .upload-area .hint {
+    font-size: 0.75rem;
+    margin-top: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
 
-    .upload-icon { font-size: 3rem; margin-bottom: 12px; }
+  /* Preview */
+  #preview-wrap { margin-top: 20px; display: none; text-align: center; }
 
-    .upload-area p {
-      color: #a07850;
-      font-size: 0.95rem;
-    }
+  #preview {
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-normal);
+    object-fit: contain;
+    box-shadow: 0 4px 16px rgba(120, 70, 20, 0.12);
+  }
 
-    .upload-area .hint {
-      font-size: 0.8rem;
-      margin-top: 8px;
-      color: #6b4c30;
-    }
+  #filename { margin-top: 8px; font-size: 0.8rem; color: var(--text-muted); }
 
-    #preview-wrap {
-      margin-top: 20px;
-      display: none;
-      text-align: center;
-    }
+  /* Loading */
+  #loading { display: none; text-align: center; margin-top: 36px; }
 
-    #preview {
-      max-width: 100%;
-      max-height: 280px;
-      border-radius: 10px;
-      border: 2px solid #5c3820;
-      object-fit: contain;
-    }
+  .spinner-ring {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border-subtle);
+    border-top-color: var(--gold-mid);
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+    margin: 0 auto 14px;
+  }
 
-    #filename {
-      margin-top: 8px;
-      font-size: 0.85rem;
-      color: #a07850;
-    }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-    button#submit-btn {
-      margin-top: 24px;
-      width: 100%;
-      padding: 14px;
-      background: #c87941;
-      color: #1a0f0a;
-      border: none;
-      border-radius: 10px;
-      font-size: 1.05rem;
-      font-family: 'Georgia', serif;
-      font-weight: bold;
-      cursor: pointer;
-      letter-spacing: 0.05em;
-      transition: background 0.2s, transform 0.1s;
-    }
+  .loading-text { font-size: 0.9rem; color: var(--text-muted); letter-spacing: 0.06em; }
 
-    button#submit-btn:hover:not(:disabled) { background: #d4a574; }
-    button#submit-btn:active:not(:disabled) { transform: scale(0.98); }
-    button#submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  /* Results */
+  #result { display: none; margin-top: 36px; }
 
-    /* Loading */
-    #loading {
-      display: none;
-      text-align: center;
-      margin-top: 32px;
-      color: #a07850;
-    }
+  .result-image {
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-normal);
+    margin-bottom: 28px;
+    box-shadow: 0 4px 20px rgba(120, 70, 20, 0.12);
+  }
 
-    .spinner {
-      display: inline-block;
-      width: 40px; height: 40px;
-      border: 3px solid #3a2015;
-      border-top-color: #d4a574;
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-      margin-bottom: 12px;
-    }
+  /* Score ring */
+  .score-wrap { text-align: center; margin-bottom: 24px; }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+  .score-ring-container {
+    position: relative;
+    display: inline-block;
+    width: 150px; height: 150px;
+  }
 
-    /* Results */
-    #result {
-      display: none;
-      margin-top: 32px;
-    }
+  .score-ring-container svg {
+    position: absolute;
+    top: 0; left: 0;
+    transform: rotate(-90deg);
+  }
 
-    .result-image {
-      width: 100%;
-      max-height: 260px;
-      object-fit: contain;
-      border-radius: 10px;
-      border: 2px solid #5c3820;
-      margin-bottom: 20px;
-    }
+  .score-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
 
-    .score-wrap {
-      text-align: center;
-      margin-bottom: 20px;
-    }
+  .score-num {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 3rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--gold-primary);
+  }
 
-    .score-circle {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 120px; height: 120px;
-      border-radius: 50%;
-      border: 4px solid #d4a574;
-      background: #1a0f0a;
-      box-shadow: 0 0 30px rgba(212,165,116,0.25);
-    }
+  .score-denom { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.06em; }
 
-    .score-number {
-      font-size: 2.6rem;
-      font-weight: bold;
-      color: #d4a574;
-      line-height: 1;
-    }
+  .pattern-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--gold-primary);
+    margin-top: 12px;
+    letter-spacing: 0.06em;
+  }
 
-    .score-label { font-size: 0.75rem; color: #a07850; margin-top: 2px; }
+  .summary {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin: 16px 0 24px;
+    text-align: center;
+    font-style: italic;
+    padding: 0 8px;
+  }
 
-    .pattern-name {
-      font-size: 1.1rem;
-      color: #d4a574;
-      margin-top: 10px;
-      letter-spacing: 0.08em;
-    }
+  /* Perspective cards */
+  .perspectives-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
 
-    .summary {
-      font-size: 0.95rem;
-      color: #c8a882;
-      line-height: 1.6;
-      margin-bottom: 20px;
-      text-align: center;
-      font-style: italic;
-    }
+  @media (max-width: 480px) {
+    .perspectives-grid { grid-template-columns: 1fr; }
+  }
 
-    .feedback-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+  .p-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .p-card:hover { border-color: var(--border-normal); box-shadow: 0 2px 8px rgba(120, 70, 20, 0.06); }
 
-    .fb-item {
-      background: #1a0f0a;
-      border: 1px solid #3a2015;
-      border-radius: 8px;
-      padding: 12px;
-    }
+  .p-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
 
-    .fb-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: #d4a574;
-      margin-bottom: 4px;
-    }
+  .p-label {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--gold-dark);
+    font-weight: 600;
+  }
 
-    .fb-text { font-size: 0.85rem; color: #c8a882; line-height: 1.4; }
+  .p-score {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gold-primary);
+  }
 
-    .tip {
-      background: #2e1a0e;
-      border-left: 3px solid #d4a574;
-      border-radius: 0 8px 8px 0;
-      padding: 12px 16px;
-      font-size: 0.9rem;
-      color: #c8a882;
-      line-height: 1.5;
-    }
+  .p-score small {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
 
-    .tip-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: #d4a574;
-      margin-bottom: 4px;
-    }
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    background: rgba(180, 110, 50, 0.12);
+    border-radius: 2px;
+    margin-bottom: 9px;
+    overflow: hidden;
+  }
 
-    #error-msg {
-      display: none;
-      margin-top: 16px;
-      background: #3a1010;
-      border: 1px solid #7a2020;
-      color: #e88;
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 0.9rem;
-    }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold-mid), var(--gold-bright));
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 0;
+  }
 
-    #try-again {
-      display: none;
-      margin-top: 20px;
-      width: 100%;
-      padding: 12px;
-      background: transparent;
-      color: #d4a574;
-      border: 1px solid #5c3820;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-family: 'Georgia', serif;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
+  .p-text { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; }
 
-    #try-again:hover { background: #3a2015; }
-  </style>
-</head>
-<body>
+  /* Tip */
+  .tip-card {
+    background: #FDF5EC;
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--gold-mid);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 14px 18px;
+  }
 
-  <h1>Coffee Latte Art Scorer</h1>
-  <p class="subtitle">咖啡拉花评分</p>
+  .tip-label {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--gold-dark);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
 
-  <div class="card">
-    <div class="upload-area" id="drop-zone">
-      <input type="file" id="file-input" accept="image/*" />
-      <div class="upload-icon">☕</div>
-      <p>Drop your latte art photo here<br>or click to browse</p>
-      <p class="hint">PNG · JPG · WEBP · GIF &nbsp;·&nbsp; max 10 MB</p>
-    </div>
+  .tip-text { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
 
-    <div id="preview-wrap">
-      <img id="preview" src="" alt="preview" />
-      <div id="filename"></div>
-    </div>
+  /* Error */
+  #error-msg {
+    display: none;
+    margin-top: 16px;
+    background: #FEF2F2;
+    border: 1px solid rgba(200, 50, 50, 0.2);
+    color: #B91C1C;
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 0.88rem;
+  }
+</style>
+{% endblock %}
 
-    <button id="submit-btn" disabled>Score My Latte Art</button>
+{% block content %}
+<div class="page-header">
+  <h1 data-i18n="index.title">Coffee Latte Art Scorer</h1>
+  <p class="subtitle" data-i18n="index.subtitle">咖啡拉花评分</p>
+</div>
 
-    <div id="error-msg"></div>
-
-    <div id="loading">
-      <div class="spinner"></div>
-      <p>Analyzing your latte art…</p>
-    </div>
-
-    <div id="result">
-      <img class="result-image" id="result-img" src="" alt="your latte art" />
-
-      <div class="score-wrap">
-        <div class="score-circle">
-          <span class="score-number" id="score-num">—</span>
-          <span class="score-label">/ 100</span>
-        </div>
-        <div class="pattern-name" id="pattern-name"></div>
-      </div>
-
-      <p class="summary" id="summary"></p>
-
-      <div class="feedback-grid">
-        <div class="fb-item">
-          <div class="fb-label">Symmetry</div>
-          <div class="fb-text" id="fb-symmetry"></div>
-        </div>
-        <div class="fb-item">
-          <div class="fb-label">Contrast</div>
-          <div class="fb-text" id="fb-contrast"></div>
-        </div>
-        <div class="fb-item">
-          <div class="fb-label">Complexity</div>
-          <div class="fb-text" id="fb-complexity"></div>
-        </div>
-        <div class="fb-item">
-          <div class="fb-label">Execution</div>
-          <div class="fb-text" id="fb-execution"></div>
-        </div>
-      </div>
-
-      <div class="tip">
-        <div class="tip-label">Tip to Improve</div>
-        <span id="tip-text"></span>
-      </div>
-    </div>
-
-    <button id="try-again">Try Another Photo</button>
+<div class="card">
+  <div class="upload-area" id="drop-zone">
+    <input type="file" id="file-input" accept="image/*" />
+    <span class="upload-icon">☕</span>
+    <p class="upload-text">
+      <span data-i18n="upload.drop">Drop your latte art photo here</span><br>
+      <span class="upload-or" data-i18n="upload.or">or click to browse</span>
+    </p>
+    <p class="hint" data-i18n="upload.hint">PNG · JPG · WEBP · GIF · max 10 MB</p>
   </div>
 
-  <script>
-    const fileInput = document.getElementById('file-input');
-    const dropZone = document.getElementById('drop-zone');
-    const previewWrap = document.getElementById('preview-wrap');
-    const preview = document.getElementById('preview');
-    const filenameEl = document.getElementById('filename');
-    const submitBtn = document.getElementById('submit-btn');
-    const loading = document.getElementById('loading');
-    const result = document.getElementById('result');
-    const errorMsg = document.getElementById('error-msg');
-    const tryAgain = document.getElementById('try-again');
+  <div id="preview-wrap">
+    <img id="preview" src="" alt="preview" />
+    <div id="filename"></div>
+  </div>
 
-    let selectedFile = null;
+  <button id="submit-btn" class="btn-primary" style="margin-top:22px;" disabled
+          data-i18n="btn.score">Score My Latte Art</button>
 
-    function showPreview(file) {
-      selectedFile = file;
-      const url = URL.createObjectURL(file);
-      preview.src = url;
-      filenameEl.textContent = file.name;
-      previewWrap.style.display = 'block';
-      submitBtn.disabled = false;
-      result.style.display = 'none';
-      tryAgain.style.display = 'none';
-      errorMsg.style.display = 'none';
-    }
+  <div id="error-msg"></div>
 
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files[0]) showPreview(fileInput.files[0]);
+  <div id="loading">
+    <div class="spinner-ring"></div>
+    <p class="loading-text" data-i18n="loading.text">Analyzing your latte art…</p>
+  </div>
+
+  <div id="result">
+    <img class="result-image" id="result-img" src="" alt="latte art" />
+
+    <div class="score-wrap">
+      <div class="score-ring-container">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%"   stop-color="#A85C28"/>
+              <stop offset="100%" stop-color="#D4904E"/>
+            </linearGradient>
+          </defs>
+          <circle cx="75" cy="75" r="62" fill="none"
+                  stroke="rgba(180,110,50,0.12)" stroke-width="8"/>
+          <circle id="score-ring" cx="75" cy="75" r="62" fill="none"
+                  stroke="url(#ringGrad)" stroke-width="8"
+                  stroke-linecap="round"
+                  stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
+        </svg>
+        <div class="score-center">
+          <span class="score-num" id="score-num">—</span>
+          <span class="score-denom">/ 100</span>
+        </div>
+      </div>
+      <div class="pattern-name" id="pattern-name"></div>
+    </div>
+
+    <p class="summary" id="summary"></p>
+
+    <div class="perspectives-grid" id="perspectives-grid"></div>
+
+    <div class="tip-card">
+      <div class="tip-label" data-i18n="tip.label">Tip to Improve</div>
+      <div class="tip-text" id="tip-text"></div>
+    </div>
+  </div>
+
+  <button id="try-again" class="btn-secondary" style="display:none;"
+          data-i18n="btn.tryAgain">Try Another Photo</button>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+  const PERSPECTIVES_KEYS = [
+    { key: 'symmetry',    i18n: 'p.symmetry' },
+    { key: 'contrast',    i18n: 'p.contrast' },
+    { key: 'complexity',  i18n: 'p.complexity' },
+    { key: 'execution',   i18n: 'p.execution' },
+    { key: 'foam_quality',i18n: 'p.foam_quality' },
+    { key: 'definition',  i18n: 'p.definition' },
+  ];
+
+  const fileInput   = document.getElementById('file-input');
+  const dropZone    = document.getElementById('drop-zone');
+  const previewWrap = document.getElementById('preview-wrap');
+  const preview     = document.getElementById('preview');
+  const filenameEl  = document.getElementById('filename');
+  const submitBtn   = document.getElementById('submit-btn');
+  const loading     = document.getElementById('loading');
+  const result      = document.getElementById('result');
+  const errorMsg    = document.getElementById('error-msg');
+  const tryAgain    = document.getElementById('try-again');
+
+  let selectedFile = null;
+
+  function showPreview(file) {
+    selectedFile = file;
+    preview.src = URL.createObjectURL(file);
+    filenameEl.textContent = file.name;
+    previewWrap.style.display = 'block';
+    submitBtn.disabled = false;
+    result.style.display = 'none';
+    tryAgain.style.display = 'none';
+    errorMsg.style.display = 'none';
+  }
+
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) showPreview(fileInput.files[0]); });
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) showPreview(e.dataTransfer.files[0]);
+  });
+
+  function animateScore(score) {
+    const ring  = document.getElementById('score-ring');
+    const numEl = document.getElementById('score-num');
+    const circ  = 389.6;
+    const offset = circ - (score / 100) * circ;
+    ring.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.16, 1, 0.3, 1)';
+    ring.style.strokeDashoffset = offset;
+
+    let cur = 0;
+    const step = score / 60;
+    const timer = setInterval(() => {
+      cur = Math.min(cur + step, score);
+      numEl.textContent = Math.round(cur);
+      if (cur >= score) clearInterval(timer);
+    }, 16);
+  }
+
+  function buildPerspectives(feedback) {
+    const lang = localStorage.getItem('lang') || 'en';
+    const t = TRANSLATIONS[lang];
+    const grid = document.getElementById('perspectives-grid');
+    grid.innerHTML = '';
+    PERSPECTIVES_KEYS.forEach(({ key, i18n }) => {
+      const fb    = feedback[key] || {};
+      const score = typeof fb.score === 'number' ? fb.score : 0;
+      const text  = fb.text || '';
+      const label = t[i18n] || key;
+      const card  = document.createElement('div');
+      card.className = 'p-card';
+      card.setAttribute('data-perspective-key', key);
+      card.innerHTML = `
+        <div class="p-header">
+          <span class="p-label" data-i18n="${i18n}">${label}</span>
+          <span class="p-score">${score}<small> / 100</small></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+        <div class="p-text">${text}</div>`;
+      grid.appendChild(card);
+
+      // Animate bar after paint
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        card.querySelector('.progress-fill').style.width = score + '%';
+      }));
     });
+  }
 
-    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-    dropZone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropZone.classList.remove('dragover');
-      if (e.dataTransfer.files[0]) showPreview(e.dataTransfer.files[0]);
-    });
+  submitBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+    submitBtn.disabled = true;
+    loading.style.display = 'block';
+    result.style.display = 'none';
+    errorMsg.style.display = 'none';
+    tryAgain.style.display = 'none';
 
-    submitBtn.addEventListener('click', async () => {
-      if (!selectedFile) return;
+    const formData = new FormData();
+    formData.append('photo', selectedFile);
+    formData.append('lang', localStorage.getItem('lang') || 'en');
 
-      submitBtn.disabled = true;
-      loading.style.display = 'block';
-      result.style.display = 'none';
-      errorMsg.style.display = 'none';
-      tryAgain.style.display = 'none';
+    try {
+      const res  = await fetch('/score', { method: 'POST', body: formData });
+      const data = await res.json();
+      loading.style.display = 'none';
 
-      const formData = new FormData();
-      formData.append('photo', selectedFile);
-
-      try {
-        const res = await fetch('/score', { method: 'POST', body: formData });
-        const data = await res.json();
-
-        loading.style.display = 'none';
-
-        if (data.error) {
-          errorMsg.textContent = data.error;
-          errorMsg.style.display = 'block';
-          submitBtn.disabled = false;
-          return;
-        }
-
-        document.getElementById('result-img').src = data.image;
-        document.getElementById('score-num').textContent = data.score;
-        document.getElementById('pattern-name').textContent = data.pattern;
-        document.getElementById('summary').textContent = data.summary;
-        document.getElementById('fb-symmetry').textContent = data.feedback.symmetry;
-        document.getElementById('fb-contrast').textContent = data.feedback.contrast;
-        document.getElementById('fb-complexity').textContent = data.feedback.complexity;
-        document.getElementById('fb-execution').textContent = data.feedback.execution;
-        document.getElementById('tip-text').textContent = data.tip;
-
-        result.style.display = 'block';
-        tryAgain.style.display = 'block';
-
-      } catch (err) {
-        loading.style.display = 'none';
-        errorMsg.textContent = 'Something went wrong. Please try again.';
+      if (data.error) {
+        errorMsg.textContent = data.error;
         errorMsg.style.display = 'block';
         submitBtn.disabled = false;
+        return;
       }
-    });
 
-    tryAgain.addEventListener('click', () => {
-      fileInput.value = '';
-      selectedFile = null;
-      previewWrap.style.display = 'none';
-      submitBtn.disabled = true;
-      result.style.display = 'none';
-      tryAgain.style.display = 'none';
-      errorMsg.style.display = 'none';
-    });
-  </script>
+      document.getElementById('result-img').src  = data.image;
+      document.getElementById('score-ring').style.strokeDashoffset = 389.6;
+      document.getElementById('score-num').textContent = '0';
+      document.getElementById('pattern-name').textContent = data.pattern;
+      document.getElementById('summary').textContent = data.summary;
+      document.getElementById('tip-text').textContent  = data.tip;
 
-</body>
-</html>
+      buildPerspectives(data.feedback);
+
+      result.style.display = 'block';
+      tryAgain.style.display = 'block';
+
+      // Re-apply language to newly built elements
+      const lang = localStorage.getItem('lang') || 'en';
+      applyLang(lang);
+
+      requestAnimationFrame(() => requestAnimationFrame(() => animateScore(data.score)));
+
+    } catch (err) {
+      loading.style.display = 'none';
+      errorMsg.textContent = 'Something went wrong. Please try again.';
+      errorMsg.style.display = 'block';
+      submitBtn.disabled = false;
+    }
+  });
+
+  tryAgain.addEventListener('click', () => {
+    fileInput.value = '';
+    selectedFile = null;
+    previewWrap.style.display = 'none';
+    submitBtn.disabled = true;
+    result.style.display = 'none';
+    tryAgain.style.display = 'none';
+    errorMsg.style.display = 'none';
+  });
+</script>
+{% endblock %}

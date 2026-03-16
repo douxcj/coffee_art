@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 .env
 uploads/
+static/uploads/
+instance/
+.claude/
 *.egg-info/
 dist/
 build/

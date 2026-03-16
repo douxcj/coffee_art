@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Coffee Latte Art Scorer{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main:     #FDF8F3;
+      --bg-card:     #FFFFFF;
+      --bg-elevated: #F5EDE2;
+      --bg-hover:    #EDE0D0;
+
+      --border-subtle: rgba(180, 110, 50, 0.12);
+      --border-normal: rgba(180, 110, 50, 0.22);
+      --border-active: rgba(180, 110, 50, 0.50);
+
+      --gold-bright:  #D4904E;
+      --gold-primary: #A85C28;
+      --gold-mid:     #C4763A;
+      --gold-dark:    #7A4520;
+
+      --text-primary:   #2C1810;
+      --text-secondary: #7A5240;
+      --text-muted:     #B08870;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+
+      --shadow-card: 0 1px 3px rgba(120, 70, 20, 0.06), 0 4px 16px rgba(120, 70, 20, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Georgia', sans-serif;
+      font-size: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 20px 60px;
+    }
+
+    /* ── Nav ── */
+    nav {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 40px;
+    }
+
+    .nav-brand {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--gold-primary);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s;
+    }
+    .nav-brand:hover { color: var(--gold-dark); }
+
+    .nav-right { display: flex; align-items: center; gap: 6px; }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 20px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-link:hover {
+      color: var(--gold-primary);
+      background: var(--bg-elevated);
+    }
+
+    .nav-user {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 6px 10px;
+    }
+
+    /* ── Language toggle ── */
+    .lang-btn {
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-normal);
+      border-radius: 20px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn:hover {
+      color: var(--gold-primary);
+      border-color: var(--border-active);
+      background: var(--bg-hover);
+    }
+
+    /* ── Guest lang button (login/register pages) ── */
+    .guest-lang {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 100;
+    }
+
+    /* ── Page header ── */
+    .page-header { text-align: center; margin-bottom: 36px; }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-bright) 60%, var(--gold-primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.18em;
+      font-weight: 300;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      width: 100%;
+      max-width: 580px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ── Flash messages ── */
+    .flash-wrap {
+      width: 100%;
+      max-width: 580px;
+      margin-bottom: 14px;
+    }
+
+    .flash {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .flash.error {
+      background: #FEF2F2;
+      border: 1px solid rgba(200, 50, 50, 0.2);
+      color: #B91C1C;
+    }
+
+    .flash.success {
+      background: #F0FDF4;
+      border: 1px solid rgba(40, 160, 80, 0.2);
+      color: #15803D;
+    }
+
+    /* ── Form elements ── */
+    .form-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold-dark);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]::placeholder,
+    input[type="email"]::placeholder,
+    input[type="password"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--gold-mid);
+      box-shadow: 0 0 0 3px rgba(196, 118, 58, 0.10);
+      background: var(--bg-card);
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--gold-mid);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(180, 100, 40, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--gold-primary);
+      box-shadow: 0 4px 16px rgba(168, 92, 40, 0.30);
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-normal);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 12px;
+    }
+    .btn-secondary:hover {
+      border-color: var(--gold-mid);
+      color: var(--gold-primary);
+      background: var(--bg-elevated);
+    }
+
+    .form-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .form-footer a { color: var(--text-secondary); text-decoration: none; font-weight: 500; }
+    .form-footer a:hover { color: var(--gold-primary); }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 24px 0;
+    }
+  </style>
+  {% block extra_style %}{% endblock %}
+</head>
+<body>
+
+  {% if current_user.is_authenticated %}
+  <nav>
+    <a class="nav-brand" href="/">☕ <span data-i18n="brand">Latte Art Scorer</span></a>
+    <div class="nav-right">
+      <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">中文</button>
+      <a class="nav-link" href="/history" data-i18n="nav.history">History</a>
+      <span class="nav-user">{{ current_user.username }}</span>
+      <a class="nav-link" href="/logout" data-i18n="nav.logout">Log out</a>
+    </div>
+  </nav>
+  {% else %}
+  <div class="guest-lang">
+    <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">中文</button>
+  </div>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <script>
+    const TRANSLATIONS = {
+      en: {
+        'brand':             'Latte Art Scorer',
+        'nav.history':       'History',
+        'nav.logout':        'Log out',
+        'index.title':       'Coffee Latte Art Scorer',
+        'index.subtitle':    '咖啡拉花评分',
+        'upload.drop':       'Drop your latte art photo here',
+        'upload.or':         'or click to browse',
+        'upload.hint':       'PNG · JPG · WEBP · GIF · max 10 MB',
+        'btn.score':         'Score My Latte Art',
+        'loading.text':      'Analyzing your latte art…',
+        'result.overall':    'Overall Score',
+        'tip.label':         'Tip to Improve',
+        'btn.tryAgain':      'Try Another Photo',
+        'p.symmetry':        'Symmetry',
+        'p.contrast':        'Contrast',
+        'p.complexity':      'Complexity',
+        'p.execution':       'Execution',
+        'p.foam_quality':    'Foam Quality',
+        'p.definition':      'Definition',
+        'login.title':       'Welcome Back',
+        'login.subtitle':    'Sign in to continue',
+        'login.username':    'Username',
+        'login.password':    'Password',
+        'login.btn':         'Log In',
+        'login.no_acct':     "Don't have an account?",
+        'login.signup':      'Sign up',
+        'reg.title':         'Create Account',
+        'reg.subtitle':      'Start scoring your latte art',
+        'reg.username':      'Username',
+        'reg.email':         'Email',
+        'reg.password':      'Password',
+        'reg.btn':           'Create Account',
+        'reg.have_acct':     'Already have an account?',
+        'reg.login':         'Log in',
+        'hist.title':        'Your History',
+        'hist.empty':        'No scores yet.',
+        'hist.start':        'Score your first latte art →',
+        'hist.show':         '▼  Show details',
+        'hist.hide':         '▲  Hide details',
+      },
+      zh: {
+        'brand':             '拉花评分器',
+        'nav.history':       '历史记录',
+        'nav.logout':        '退出',
+        'index.title':       '咖啡拉花评分器',
+        'index.subtitle':    'Coffee Latte Art Scorer',
+        'upload.drop':       '将拿铁拉花照片拖放到此处',
+        'upload.or':         '或点击浏览',
+        'upload.hint':       'PNG · JPG · WEBP · GIF · 最大 10 MB',
+        'btn.score':         '评分我的拉花',
+        'loading.text':      '正在分析您的拉花…',
+        'result.overall':    '综合评分',
+        'tip.label':         '改进建议',
+        'btn.tryAgain':      '再试一张',
+        'p.symmetry':        '对称性',
+        'p.contrast':        '对比度',
+        'p.complexity':      '复杂度',
+        'p.execution':       '执行力',
+        'p.foam_quality':    '奶泡质量',
+        'p.definition':      '清晰度',
+        'login.title':       '欢迎回来',
+        'login.subtitle':    '登录您的账号',
+        'login.username':    '用户名',
+        'login.password':    '密码',
+        'login.btn':         '登录',
+        'login.no_acct':     '还没有账号？',
+        'login.signup':      '立即注册',
+        'reg.title':         '创建账号',
+        'reg.subtitle':      '开始评分您的拉花',
+        'reg.username':      '用户名',
+        'reg.email':         '邮箱',
+        'reg.password':      '密码',
+        'reg.btn':           '创建账号',
+        'reg.have_acct':     '已有账号？',
+        'reg.login':         '立即登录',
+        'hist.title':        '评分历史',
+        'hist.empty':        '暂无评分记录',
+        'hist.start':        '开始评分您的第一张拉花 →',
+        'hist.show':         '▼  展开详情',
+        'hist.hide':         '▲  收起详情',
+      }
+    };
+
+    function applyLang(lang) {
+      const t = TRANSLATIONS[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key] !== undefined) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (t[key] !== undefined) el.placeholder = t[key];
+      });
+      const btn = document.getElementById('lang-toggle');
+      if (btn) btn.textContent = lang === 'en' ? '中文' : 'EN';
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    }
+
+    function toggleLang() {
+      const current = localStorage.getItem('lang') || 'en';
+      const next = current === 'en' ? 'zh' : 'en';
+      localStorage.setItem('lang', next);
+      applyLang(next);
+    }
+
+    // Apply on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const lang = localStorage.getItem('lang') || 'en';
+      applyLang(lang);
+    });
+  </script>
+
+  {% block extra_script %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% block title %}History · Coffee Latte Art Scorer{% endblock %}
+
+{% block extra_style %}
+<style>
+  .history-top {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .history-top h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, var(--gold-primary), var(--gold-bright));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hist-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .empty-state {
+    text-align: center;
+    margin-top: 80px;
+    color: var(--text-muted);
+  }
+
+  .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state p { font-size: 0.95rem; margin-bottom: 6px; }
+  .empty-state a { color: var(--text-secondary); text-decoration: none; font-weight: 500; }
+  .empty-state a:hover { color: var(--gold-primary); }
+
+  /* History list */
+  .history-list {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .h-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 1px 4px rgba(120, 70, 20, 0.06);
+  }
+
+  .h-card:hover { border-color: var(--border-normal); box-shadow: 0 4px 16px rgba(120, 70, 20, 0.10); }
+
+  /* Card top row */
+  .h-card-top {
+    display: flex;
+    gap: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    align-items: center;
+  }
+
+  .h-thumb {
+    width: 82px;
+    height: 82px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(120, 70, 20, 0.10);
+  }
+
+  .h-meta { flex: 1; min-width: 0; }
+
+  .h-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .h-pattern {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--gold-primary);
+  }
+
+  .h-score-badge {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+
+  .h-score-num {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gold-primary);
+  }
+
+  .h-score-denom { font-size: 0.72rem; color: var(--text-muted); }
+
+  .h-date { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; }
+
+  .h-summary {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .h-toggle {
+    padding: 0 20px 4px;
+    cursor: pointer;
+  }
+
+  .h-toggle-btn {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0 10px;
+    font-family: 'Inter', sans-serif;
+    transition: color 0.2s;
+    width: 100%;
+    text-align: left;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .h-toggle-btn:hover { color: var(--text-secondary); }
+
+  /* Detail section */
+  .h-detail {
+    display: none;
+    padding: 4px 20px 20px;
+  }
+
+  .h-detail.open { display: block; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 520px) {
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+
+  .dp-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+  }
+
+  .dp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  .dp-label {
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--gold-dark);
+    font-weight: 600;
+  }
+
+  .dp-score {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--gold-primary);
+  }
+
+  .dp-score small { font-size: 0.6rem; color: var(--text-muted); font-weight: 400; }
+
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background: rgba(180, 110, 50, 0.12);
+    border-radius: 2px;
+    margin-bottom: 7px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold-mid), var(--gold-bright));
+  }
+
+  .dp-text { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; }
+
+  .detail-tip {
+    background: #FDF5EC;
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--gold-mid);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 16px;
+  }
+
+  .tip-label {
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--gold-dark);
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .tip-text { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="history-top">
+  <h1 data-i18n="hist.title">Your History</h1>
+  {% if entries %}
+    <span class="hist-count">{{ entries|length }} score{{ 's' if entries|length != 1 }}</span>
+  {% endif %}
+</div>
+
+{% if not entries %}
+  <div class="empty-state">
+    <div class="empty-icon">☕</div>
+    <p data-i18n="hist.empty">No scores yet.</p>
+    <p><a href="/" data-i18n="hist.start">Score your first latte art →</a></p>
+  </div>
+{% else %}
+  <div class="history-list">
+    {% for e in entries %}
+    <div class="h-card">
+      <div class="h-card-top" onclick="toggleDetail({{ loop.index0 }})">
+        <img class="h-thumb" src="{{ e.photo_url }}" alt="latte art" />
+        <div class="h-meta">
+          <div class="h-row1">
+            <span class="h-pattern">{{ e.pattern }}</span>
+            <div class="h-score-badge">
+              <span class="h-score-num">{{ e.overall_score }}</span>
+              <span class="h-score-denom"> / 100</span>
+            </div>
+          </div>
+          <div class="h-date">{{ e.created_at }}</div>
+          <div class="h-summary">{{ e.summary }}</div>
+        </div>
+      </div>
+
+      <div class="h-toggle">
+        <button class="h-toggle-btn" id="toggle-btn-{{ loop.index0 }}"
+                onclick="toggleDetail({{ loop.index0 }})"
+                data-i18n="hist.show">▼  Show details</button>
+      </div>
+
+      <div class="h-detail" id="detail-{{ loop.index0 }}">
+        <div class="detail-grid">
+          {% set perspectives = [
+            ('symmetry',    'p.symmetry',     'Symmetry'),
+            ('contrast',    'p.contrast',     'Contrast'),
+            ('complexity',  'p.complexity',   'Complexity'),
+            ('execution',   'p.execution',    'Execution'),
+            ('foam_quality','p.foam_quality', 'Foam Quality'),
+            ('definition',  'p.definition',   'Definition'),
+          ] %}
+          {% for key, i18n_key, label in perspectives %}
+            {% set fb = e.feedback.get(key, {}) %}
+            {% set score = fb.get('score', 0) %}
+            <div class="dp-card">
+              <div class="dp-header">
+                <span class="dp-label" data-i18n="{{ i18n_key }}">{{ label }}</span>
+                <span class="dp-score">{{ score }}<small> / 100</small></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:{{ score }}%"></div>
+              </div>
+              <div class="dp-text">{{ fb.get('text', '') }}</div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="detail-tip">
+          <div class="tip-label" data-i18n="tip.label">Tip to Improve</div>
+          <div class="tip-text">{{ e.tip }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_script %}
+<script>
+  function toggleDetail(i) {
+    const detail = document.getElementById('detail-' + i);
+    const btn    = document.getElementById('toggle-btn-' + i);
+    const lang   = localStorage.getItem('lang') || 'en';
+    const t      = TRANSLATIONS[lang];
+    const open   = detail.classList.toggle('open');
+    btn.setAttribute('data-i18n', open ? 'hist.hide' : 'hist.show');
+    btn.textContent = open ? t['hist.hide'] : t['hist.show'];
+  }
+</script>
+{% endblock %}

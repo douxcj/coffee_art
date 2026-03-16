@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Login · Coffee Latte Art Scorer{% endblock %}
+
+{% block extra_style %}
+<style>
+  body { justify-content: center; }
+
+  .auth-wrap {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 40px;
+  }
+
+  .auth-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .auth-icon {
+    font-size: 2.8rem;
+    display: block;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 4px 12px rgba(184,112,64,0.3));
+  }
+
+  .auth-header h1 { font-size: 2rem; }
+  .auth-header .subtitle { margin-top: 6px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-header">
+    <span class="auth-icon">☕</span>
+    <h1 data-i18n="login.title">Welcome Back</h1>
+    <p class="subtitle" data-i18n="login.subtitle">Sign in to continue</p>
+  </div>
+
+  <div class="card">
+    <form method="POST" action="/login">
+      <div class="form-group">
+        <label for="username" data-i18n="login.username">Username</label>
+        <input type="text" id="username" name="username"
+               data-i18n-ph="login.username" placeholder="Username"
+               autocomplete="username" required />
+      </div>
+      <div class="form-group" style="margin-bottom:24px;">
+        <label for="password" data-i18n="login.password">Password</label>
+        <input type="password" id="password" name="password"
+               data-i18n-ph="login.password" placeholder="Password"
+               autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn-primary" data-i18n="login.btn">Log In</button>
+    </form>
+    <p class="form-footer">
+      <span data-i18n="login.no_acct">Don't have an account?</span>
+      <a href="/register" data-i18n="login.signup"> Sign up</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

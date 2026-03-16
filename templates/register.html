@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Register · Coffee Latte Art Scorer{% endblock %}
+
+{% block extra_style %}
+<style>
+  body { justify-content: center; }
+
+  .auth-wrap {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 40px;
+  }
+
+  .auth-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .auth-icon {
+    font-size: 2.8rem;
+    display: block;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 4px 12px rgba(184,112,64,0.3));
+  }
+
+  .auth-header h1 { font-size: 2rem; }
+  .auth-header .subtitle { margin-top: 6px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-header">
+    <span class="auth-icon">☕</span>
+    <h1 data-i18n="reg.title">Create Account</h1>
+    <p class="subtitle" data-i18n="reg.subtitle">Start scoring your latte art</p>
+  </div>
+
+  <div class="card">
+    <form method="POST" action="/register">
+      <div class="form-group">
+        <label for="username" data-i18n="reg.username">Username</label>
+        <input type="text" id="username" name="username"
+               data-i18n-ph="reg.username" placeholder="Username"
+               autocomplete="username" required />
+      </div>
+      <div class="form-group">
+        <label for="email" data-i18n="reg.email">Email</label>
+        <input type="email" id="email" name="email"
+               placeholder="you@example.com"
+               autocomplete="email" required />
+      </div>
+      <div class="form-group" style="margin-bottom:24px;">
+        <label for="password" data-i18n="reg.password">Password</label>
+        <input type="password" id="password" name="password"
+               data-i18n-ph="reg.password" placeholder="Password"
+               autocomplete="new-password" required />
+      </div>
+      <button type="submit" class="btn-primary" data-i18n="reg.btn">Create Account</button>
+    </form>
+    <p class="form-footer">
+      <span data-i18n="reg.have_acct">Already have an account?</span>
+      <a href="/login" data-i18n="reg.login"> Log in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
